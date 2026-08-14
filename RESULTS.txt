@@ -1,0 +1,63 @@
+═══════════════════════════════════════════════════════════════════════════════
+  leCore retrieval — everything people asked for      github.com/staccDOTsol/supercontext
+═══════════════════════════════════════════════════════════════════════════════
+
+MTEB  (@shawmakesmagic asked)                    BM25-tier. not embedding-tier.
+───────────────────────────────────────────────────────────────────────────────
+  task          leCore    published BM25
+  SciFact       0.6705    ~0.665
+  ArguAna       0.4314    ~0.315
+  NFCorpus      0.3167    ~0.325
+  SCIDOCS       0.1577    ~0.158
+
+  our own dense VSA arm is DEAD WEIGHT — monotone, every weight made it worse:
+    dense VSA only       0.4160   <- what we were shipping
+    hybrid w_dense 0.30  0.6057
+    hybrid w_dense 0.15  0.6307
+    hybrid w_dense 0.05  0.6596
+    BM25 alone           0.6679
+    BM25 + expand        0.6705   <- best
+
+COST TO FIRST ANSWER   (a FAISS index doesn't exist until something embeds it)
+───────────────────────────────────────────────────────────────────────────────
+     tokens    docs |  leCore idx   q ms |  FAISS idx   q ms |   TTFA lC   TTFA FAISS
+     50,000     595 |      0.04s    0.2  |     6.67s    5.6  |    0.04s      16.05s
+    200,000    2373 |      0.68s    0.7  |    24.62s   59.6  |    0.68s      29.82s
+  1,000,000   11847 |     25.78s    4.5  |   132.33s   30.8  |   25.79s     137.13s
+
+  5.3x faster to first answer at 1M.  6.8x faster per query.
+  no model download.  no GPU.  no index build.
+
+PAST THE MODEL'S WINDOW   (HIT / MISS / UNRUNNABLE — a refusal is not a wrong answer)
+───────────────────────────────────────────────────────────────────────────────
+  tier     control              lecore          lecore tokens
+  500k     8/9 HIT  1 UNRUN     9/9 HIT             29,833
+    1M     0/6 HIT  6 UNRUN     6/6 HIT             19,920
+    2M     0/6 HIT  6 UNRUN     6/6 HIT             20,008
+    5M     0/6 HIT  6 UNRUN     6/6 HIT             20,449
+
+  control : HIT 5  | UNRUNNABLE 19 | 4,836,442 prompt tokens
+  lecore  : HIT 24 | UNRUNNABLE  0 |    80,300 prompt tokens
+  token count is FLAT: 60k corpus -> 1,458 read.  5M corpus -> 3,401 read.
+
+BUGS THESE FOUND IN OUR OWN STACK
+───────────────────────────────────────────────────────────────────────────────
+  1. fixed-window chunking put a 57-char needle in ZERO of 1,584 chunks
+     leCore's chunk_text docstring already said so.  0/3 -> 3/3 after the swap
+  2. retrieval query was the whole 2,000-char tail -> filler won at cosine 0.909
+  3. HTTP 200 with an error body was scored MISS, not UNRUNNABLE
+  4. upstream: chunk_text's giant-paragraph fallback loses 8/86 offsets (9%)
+
+WHAT THIS DOES NOT SHOW
+───────────────────────────────────────────────────────────────────────────────
+  · control never degraded — gemini held 9/9 everywhere it could run.
+    this is COST and REACH, not accuracy rescue.
+  · @CottenIO's adversarial near-match test: not built yet. he's right.
+  · his 518ms vs our 0.2-4.5ms: unresolved. we think he timed the deployed
+    sidecar (HTTP + the dead VSA encoder), not leCore's ranker.
+  · n=9/cell at 60k-500k, n=6 past it. single runs, temp 0.
+  · elizaOS's own harness: bun install fails on 3 private @elizaos packages.
+    numbers are OURS, our runner, their methodology.
+
+  repro: github.com/staccDOTsol/supercontext        live: openzoo.fun
+═══════════════════════════════════════════════════════════════════════════════
