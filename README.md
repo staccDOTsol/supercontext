@@ -144,9 +144,19 @@ SIZES=50000,200000,1000000 python cost_bench.py
 
 ## What this does NOT show
 
-- **No adversarial near-match test yet.** @CottenIO asked for it and he's right:
-  our filler shares no vocabulary with the query, so the needle is the only
-  chunk containing the query terms. That is easy mode.
+- **The adversarial near-match test has now been run, and we lose it.**
+  @CottenIO asked for it twice and he was right. Our filler shared no vocabulary
+  with the query, so the needle was the only chunk containing the query terms —
+  easy mode, and a **dumb exact-substring counter scores precision@1 = 1.00 on
+  it, identical to leCore**. Plant decoys carrying the full query vocabulary and
+  precision@1 collapses **1.00 → 0.19 at two decoys**. At production `top_k=8`
+  the answer still reaches the model up to ~10 competing passages (recall@8
+  0.91) and **breaks between 10 and 25** (0.22). See
+  [`adversarial_bench.py`](adversarial_bench.py) and
+  [`results/adversarial_k8.json`](results/adversarial_k8.json). The honest
+  consequence: the lexical stage cannot be the last stage — this needs a
+  reranker over the top-k, and the retrieval claim must be stated as recall@k on
+  low-confusability corpora, never precision@1.
 - **The control never degraded.** gemini held 9/9 in every cell it could run.
   This is **cost and reach, not accuracy rescue**.
 - **Query-latency numbers disagree with @CottenIO's** (he measured 518ms, we
