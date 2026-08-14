@@ -1,0 +1,40 @@
+{
+ "suite": "supercontext",
+ "arm": "lecore",
+ "model": "google/gemini-2.5-flash",
+ "seed": 0,
+ "answer": "F0050D-1371-2FD9CA",
+ "max_runnable_tier": "smoke",
+ "max_runnable_tokens": 8000,
+ "hits": 1,
+ "misses": 1,
+ "unrunnable": 0,
+ "total_prompt_tokens_seen": 6376,
+ "total_chars_sent": 3844323,
+ "rows": [
+  {
+   "arm": "lecore",
+   "tier": "smoke",
+   "tier_tokens": 8000,
+   "position": "middle",
+   "verdict": "HIT",
+   "prompt_tokens": 3068,
+   "seconds": 1.09,
+   "http": null,
+   "detail": null,
+   "sent_chars": 29733
+  },
+  {
+   "arm": "lecore",
+   "tier": "1m",
+   "tier_tokens": 1000000,
+   "position": "middle",
+   "verdict": "MISS",
+   "prompt_tokens": 3308,
+   "seconds": 20.35,
+   "http": null,
+   "detail": null,
+   "sent_chars": 3814590
+  }
+ ]
+}

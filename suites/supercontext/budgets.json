@@ -1,0 +1,7 @@
+{
+  "_comment": "Regression floors for supercontext, mirroring the memperf/recall-bench budgets contract. The metric is MAX RUNNABLE CONTEXT (tokens), not accuracy: past a model's window the control does not score badly, it cannot run, and UNRUNNABLE is never folded into MISS. A control arm's floor is therefore the model's real window; a memory-backed arm's floor is what its retrieval path has actually demonstrated. Raise a floor only with a committed run that cleared it.",
+  "arms": {
+    "control": { "minMaxRunnableTokens": 8000 },
+    "lecore":  { "minMaxRunnableTokens": 1000000 }
+  }
+}

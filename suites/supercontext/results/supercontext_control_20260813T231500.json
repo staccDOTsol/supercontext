@@ -1,0 +1,40 @@
+{
+ "suite": "supercontext",
+ "arm": "control",
+ "model": "google/gemini-2.5-flash",
+ "seed": 0,
+ "answer": "F0050D-1371-2FD9CA",
+ "max_runnable_tier": "smoke",
+ "max_runnable_tokens": 8000,
+ "hits": 1,
+ "misses": 0,
+ "unrunnable": 1,
+ "total_prompt_tokens_seen": 7838,
+ "total_chars_sent": 3844323,
+ "rows": [
+  {
+   "arm": "control",
+   "tier": "smoke",
+   "tier_tokens": 8000,
+   "position": "middle",
+   "verdict": "HIT",
+   "prompt_tokens": 7838,
+   "seconds": 0.81,
+   "http": null,
+   "detail": null,
+   "sent_chars": 29733
+  },
+  {
+   "arm": "control",
+   "tier": "1m",
+   "tier_tokens": 1000000,
+   "position": "middle",
+   "verdict": "UNRUNNABLE",
+   "prompt_tokens": null,
+   "seconds": 16.55,
+   "http": 200,
+   "detail": "{\"message\": \"The input token count exceeds the maximum number of tokens allowed 1048576.\", \"code\": 400}",
+   "sent_chars": 3814590
+  }
+ ]
+}
