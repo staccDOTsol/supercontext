@@ -1,0 +1,254 @@
+{
+  "ttfx": "921bd551c308c235e01c5867f0199efe0691c271",
+  "verified_git_blobs": 117,
+  "reconstructed_chunks": 808,
+  "reconstructed_locators_sha256": "3c8f63ea20019511a03e684432a6a7008707ac66da9f1200383677d4992dcd5c",
+  "verified_locator_occurrences": 120,
+  "distinct_archived_chunks": 22,
+  "chunks_without_archived_locator": 786,
+  "archived_locations": [
+    {
+      "path": "src/cli.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "e68bb4051076387299cf0129976c7605120dbfad1b11c1e8eb95ac797dfcb9a0",
+      "index": 0,
+      "occurrences": 4
+    },
+    {
+      "path": "src/cli.rs",
+      "start": 121,
+      "end": 186,
+      "sha256": "4bdcac2bf54aaea82fe9c07fc68acbf08d5e7a8b61c8559ae7825dab66f07d03",
+      "index": 2,
+      "occurrences": 4
+    },
+    {
+      "path": "src/effects/thunderstorm.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "ff23190068cf9db253e89790e9cd7369801a589ad605dac87e3272323b642df9",
+      "index": 225,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/active_characters.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "eeae3eba9cdf2e3a214a43bdc24dea71a484eaf824447d3c297d15b474f0b3c2",
+      "index": 269,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/active_characters.rs",
+      "start": 181,
+      "end": 260,
+      "sha256": "ec09f21696fa8591c3d22098865f3817d09f9ddf11ff7da3b37666346c8b43ae",
+      "index": 272,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/ctx.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "27c0184bb281d1dc3c137425bb2dc5746d63c279505cf96a36486f15b82c30d2",
+      "index": 296,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/ctx.rs",
+      "start": 61,
+      "end": 140,
+      "sha256": "668563da53302963b84c9837bc4a579284a670763701ff19c492f50ba1d1d17b",
+      "index": 297,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/ctx.rs",
+      "start": 181,
+      "end": 260,
+      "sha256": "6703cbe1b8403d93def935cf29f506727e2e0b4a3f9d49e27319035739d2e9b5",
+      "index": 299,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/events.rs",
+      "start": 121,
+      "end": 200,
+      "sha256": "d89fe60853e3f90b1bc57030f3b9eee17c74f75a3723e0d7c61ed6bcd1170f07",
+      "index": 317,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/input.rs",
+      "start": 361,
+      "end": 440,
+      "sha256": "baff9feb9819ce11b641d9dfdf387753c882811e0037d51614b7edc5808887a2",
+      "index": 325,
+      "occurrences": 4
+    },
+    {
+      "path": "src/engine/input.rs",
+      "start": 421,
+      "end": 500,
+      "sha256": "57814a04afa0996f9502182784bc5c26457a1283d9e2006dd47566932bd1ddad",
+      "index": 326,
+      "occurrences": 4
+    },
+    {
+      "path": "src/fx/effects/fireworks.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "c32ad12c95f823b7c3b9f6944d64669f0e55d17f7acfed2bef2a0f10b9b8c510",
+      "index": 447,
+      "occurrences": 4
+    },
+    {
+      "path": "src/fx/effects/mod.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "e33c7e6b1694f9dc98ccdc545c0a4225ed3d1f84a0ef389645ce2859cbb1fc7e",
+      "index": 482,
+      "occurrences": 4
+    },
+    {
+      "path": "src/fx/events.rs",
+      "start": 181,
+      "end": 257,
+      "sha256": "045e7aea3b9dc83165aa084ae6589c1fe01c1acb73913fc8bf78b8ab2de8e2ec",
+      "index": 623,
+      "occurrences": 4
+    },
+    {
+      "path": "src/fx/mod.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "4e3bd2c65bda2c0980bf97df99ed89ddc6908e8e52c990a29f95c9d6497f869a",
+      "index": 625,
+      "occurrences": 4
+    },
+    {
+      "path": "src/fx/run.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "03be33ecbece603361af9269494efb5d63a9ce6a551357ddaaeb19f8bb68f2e8",
+      "index": 684,
+      "occurrences": 8
+    },
+    {
+      "path": "src/fx/visual.rs",
+      "start": 421,
+      "end": 500,
+      "sha256": "4f04249de84455ea42334f8bbb9380f1e935b0496a46d0488e9d6a0bb617ca8a",
+      "index": 728,
+      "occurrences": 4
+    },
+    {
+      "path": "src/lib.rs",
+      "start": 61,
+      "end": 140,
+      "sha256": "2cf62702f8342fc49a1bb073a4311a33e26679ce3599cff2c4b17f55848a1240",
+      "index": 732,
+      "occurrences": 4
+    },
+    {
+      "path": "src/main.rs",
+      "start": 61,
+      "end": 140,
+      "sha256": "48172074665408f2231a72d612f47dca527fa718f8cd6d241486d660f0fc016d",
+      "index": 735,
+      "occurrences": 8
+    },
+    {
+      "path": "src/main.rs",
+      "start": 121,
+      "end": 200,
+      "sha256": "26612143f5e78e821844f5f2baa5cf76dad359c685df6acd6a91e7e9f54dee4e",
+      "index": 736,
+      "occurrences": 24
+    },
+    {
+      "path": "src/main.rs",
+      "start": 181,
+      "end": 260,
+      "sha256": "f5e3a7aa0bca3467c5dcaf0ac68c08f86e2fae5f77cdd8ce087cc07939e08117",
+      "index": 737,
+      "occurrences": 8
+    },
+    {
+      "path": "src/utils/hexterm.rs",
+      "start": 1,
+      "end": 80,
+      "sha256": "cd55076dc36cb7c23a1b25aa26e7c8577ecce2d01564636be0a3084e06967189",
+      "index": 768,
+      "occurrences": 4
+    }
+  ],
+  "archived_query_summary": {
+    "before_user_changes": {
+      "fit_median_ms": 915.697959,
+      "pooled_rank_median_ms": 0.13375,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "doc_major_only": {
+      "fit_median_ms": 217.112917,
+      "pooled_rank_median_ms": 0.13816650000000003,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "query_tf_fix": {
+      "fit_median_ms": 860.825166,
+      "pooled_rank_median_ms": 0.14697949999999999,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "pinned_current": {
+      "fit_median_ms": 207.374417,
+      "pooled_rank_median_ms": 0.030292,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    }
+  },
+  "tasks_sha256": "a39e7255451f5be2cfb3432ef10b15ee18af428bbf099254576a2f98034785b4",
+  "results_manifest_sha256": "177701bcd065bf41ead94bfa328207940d52f16257bdf29609301c7c5b685bb2",
+  "source_list_manifest_sha256": "a298ee7793559646d77fa90c9e69c0fc861d215f6b18775e9f0ef1d386f8e84f",
+  "original_manifest_available": false,
+  "original_prompts_in_supplement": false
+}

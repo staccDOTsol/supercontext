@@ -1,25 +1,27 @@
 # leCore and TTFX replay
 
-**4.45× faster median index construction** on 808 Rust source chunks. The baseline and the document-major change produced identical posting arrays for all 5,776 terms and 128,907 term-document pairs. Both upstream TTFX builds matched the Python reference on **354/354** frame streams each.
+**Index build speedups ranged from 3.62× to 5.94×** in three local runs on 808 Rust source chunks. The baseline and the document-major change produced identical posting arrays for all 5,776 terms and 128,907 term-document pairs. Both upstream TTFX builds matched the Python reference on **354/354** frame streams each.
 
-**One unresolved input** is the October study's original ten questions. The [public supplement](https://doi.org/10.5281/zenodo.23520787) preserves their IDs, retrieval outcomes and timings but omits the question text. The historical 8/10 evidence coverage is verified from those records. Zero of those ten questions were freshly timed. The other retrieval and rendering experiments below ran locally without model calls.
+**The October study’s ten original questions are missing.** The [public supplement](https://doi.org/10.5281/zenodo.23520787) preserves their IDs, retrieval outcomes and timings but omits the question text. The historical 8/10 evidence coverage is verified from those records. Zero of those ten questions were freshly timed. The other retrieval and rendering experiments below ran locally without model calls.
 
 Run `python3 -B replay/verify.py` from the repository root to check the committed results using only the standard library. [Reproduction commands](#reproduction) follow the measurements.
 
 ## October 11 source retrieval
 
-We checked out [TTFX 921bd55](https://github.com/omacom/ttfx/tree/921bd551c308c235e01c5867f0199efe0691c271). We sorted all 117 Rust files under `src/`, numbered each line as `0001: text`, and used 80-line windows at stride 60, including the last partial window per file. All **120/120** published top-three locators match the generated chunk index, path, start, end and SHA-256. The supplement has no independent per-chunk hashes for the other locations.
+We checked out [TTFX 921bd55](https://github.com/omacom/ttfx/tree/921bd551c308c235e01c5867f0199efe0691c271). We sorted all 117 Rust files under `src/`, numbered each line as `0001: text`, and used 80-line windows at stride 60, including the last partial window per file. All **120/120** published top-three locators match the generated chunk index, path, start, end and SHA-256. Those 120 positions refer to **22 distinct chunks**. The other 786 have no archived locator. We independently verified every source file against its Git blob at the pinned revision.
+
+The [input audit](../results/ttfx-qa-audit.json) records two different original manifest hashes. The supplement's results give `177701bc…` and its source list gives `a298ee77…`. Neither includes the original manifest. Our own digest covers the 808 reconstructed locators. Without the missing files we cannot establish exact identity of the entire historical input.
 
 We imported the original [leCore](https://github.com/AnOversizedMooseWithSocks/leCore) Python modules directly. The [source lock](qa-sha256.json) hashes raw bytes. The four source hashes in the archived results match after trimming outer whitespace. The experiment fixes BM25 k1=1.5 and b=0.75, disables expansion and retains three chunks. Only the constructor changes between the first two revisions. Query frequency was a separate change on a parallel branch.
 
-| leCore revision | Local fit ms | Local CPU ms | Archived fit ms | Archived query ms | Archived coverage |
+| leCore revision | Run 2 fit ms | Run 2 CPU ms | Archived fit ms | Archived query ms | Archived coverage |
 |---|---:|---:|---:|---:|---:|
 | [Original](https://github.com/AnOversizedMooseWithSocks/leCore/commit/2aa184b93a3dd5b4deab96542f1561cbe6309d22) | 774.41 | 698.41 | 915.70 | 0.1338 | 8/10 |
 | [Document-major only](https://github.com/AnOversizedMooseWithSocks/leCore/commit/3ca013be67b6e37ffb271337549432bba2c467af) | 174.20 | 159.15 | 217.11 | 0.1382 | 8/10 |
 | [Query frequency](https://github.com/AnOversizedMooseWithSocks/leCore/commit/5f07acb6bb06493dda547656572221bf0cb825ab) | 738.75 | 676.79 | 860.83 | 0.1470 | 8/10 |
 | [October upstream](https://github.com/AnOversizedMooseWithSocks/leCore/commit/21abb4f4bdbe98cad0ec223bec9cab28148e73d9) | 157.86 | 148.10 | 207.37 | 0.0303 | 8/10 |
 
-One warmup and five alternating forward/reverse fits per revision. Timings are medians. The [first run](../results/ttfx-qa-first.json) measured 2,180.23 vs 367.12 ms (5.94×) while the one-minute system load rose from 47 to 162. We repeated the entire experiment on a separately fetched checkout with CPU instrumentation. The [repeat](../results/ttfx-qa.json) measured 4.45× wall and 4.39× CPU, compared with 4.22× historical wall. Both runs used a shared ARM64 Mac, macOS 26.4.1, Python 3.13.15 and NumPy 2.5.4. The original used macOS 26.6.2. Contention makes absolute timings noisy.
+One warmup and five alternating forward/reverse fits per revision. Timings are medians. The [first run](../results/ttfx-qa-first.json) measured 2,180.23 vs 367.12 ms (5.94×) while the one-minute system load rose from 47 to 162. We repeated all the index fits on a separately fetched checkout with CPU instrumentation. The [repeat](../results/ttfx-qa.json) measured 4.45× wall and 4.39× CPU, compared with 4.22× historical wall. A [third run](../results/ttfx-qa-third.json) after adding Git blob verification measured 561.77 vs 155.37 ms (3.62× wall and 3.63× CPU). All three runs used a shared ARM64 Mac, macOS 26.4.1, Python 3.13.15 and NumPy 2.5.4. The original used macOS 26.6.2. Contention makes absolute timings noisy.
 
 The historical query medians pool 15 calls per question. The saved flags require the union of the three results to cover every gold span. Q09 and Q10 missed full coverage in all four revisions. The original and document-major rows match exactly. The later query speedup includes other upstream edits. There is no demonstrated accuracy gain from reordering index construction.
 
@@ -38,9 +40,9 @@ The [timing harness](../cost_bench.py) also ran at its three nominal sizes. Its 
 
 ### Additional fixed-budget TTFX test
 
-The [August plan](https://github.com/omacom/ttfx/blob/6e24dac78e3011d89bd7ff24d1ad91dd89e11d8a/plan.md) and all 144 [Python files](https://github.com/ChrisBuilds/terminaltexteffects/tree/7a91dd9ca6ee0c4f4b1484efee0ecac1bb84104e) total 1,578,462 bytes. The old porting logs report 2,224 chunks without their boundaries or individual prompts. This separate probe freezes the August 15 leCore chunker at 600 characters per file segment, producing 3,923 chunks. Every arm received the same 37 command-based queries, without paths in the indexed text, and retained eight candidates and exactly 2,048 source bytes in rank order. A strict hit requires the right file's iterator declaration in those bytes.
+The [August plan](https://github.com/omacom/ttfx/blob/6e24dac78e3011d89bd7ff24d1ad91dd89e11d8a/plan.md) and all 144 [Python files](https://github.com/ChrisBuilds/terminaltexteffects/tree/7a91dd9ca6ee0c4f4b1484efee0ecac1bb84104e) total 1,578,462 bytes. The old porting logs report 2,224 chunks without their boundaries or individual prompts. This separate probe freezes the August 15 leCore chunker at 600 characters per file segment, producing 3,923 chunks. Every arm received the same 37 command-based queries, without paths in the indexed text, and retained eight candidates and exactly 2,048 source bytes in rank order. A strict hit requires the right file's iterator declaration prefix through the opening parenthesis in those bytes. Overlap counts against the budget and truncation can split a UTF-8 character.
 
-All three BM25 snapshots found the right file in the first eight on 19/37 tasks. Only **3/37** retained the iterator declaration (blackhole, errorcorrect and fireworks). The substring control scored 0/37 on both. This measures source retrieval only. Three repetitions checked ranking stability. Median rank times across 111 calls were 0.687 ms on August 14, 0.046 ms on August 15 and 0.053 ms on December 21. August replays used Python 3.12.13 and NumPy 2.5.5. The dates identify public revisions, since the historical ledgers do not identify their local leCore checkout.
+All three BM25 snapshots found the right file in the first eight on 19/37 tasks. Only **3/37** retained the iterator prefix (blackhole, errorcorrect and fireworks). The substring control scored 0/37 on both. This measures source retrieval only. Three repetitions checked ranking stability. Median rank times across 111 calls were 0.687 ms on August 14, 0.046 ms on August 15 and 0.053 ms on December 21. August replays used Python 3.12.13 and NumPy 2.5.5. The dates identify public revisions, since the historical ledgers do not identify their local leCore checkout.
 
 ## TTFX execution checks
 
@@ -76,6 +78,7 @@ shasum -a 256 -c replay/SHA256SUMS
 work=$(mktemp -d)
 export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
 python3 -B replay/qa.py fetch "$work"
+python3 -B replay/qa.py audit "$work" | cmp - results/ttfx-qa-audit.json
 python3 -B replay/qa.py run "$work" --output "$work/qa.json"
 python3 -B replay/sources.py fetch "$work"
 python3 -B replay/bench.py "$work" "$work/retrieval.json"
@@ -87,6 +90,6 @@ python3 -B replay/parity.py "$work" "$work/parity.json"
 python3 -B replay/parity.py "$work" "$work/october.json" --cached "$work/parity.json"
 ```
 
-To replay the original ten queries, add `--tasks /path/to/tasks.json` to the QA run. The runner accepts only the archived SHA-256 `a39e7255451f5be2cfb3432ef10b15ee18af428bbf099254576a2f98034785b4`, never exports the question strings, and checks every top-three score and index. This optional parser has not been tested against the missing original file. All non-query checks run independently.
+To replay the original ten queries, add `--tasks /path/to/tasks.json` to the QA run. The runner accepts only the archived SHA-256 `a39e7255451f5be2cfb3432ef10b15ee18af428bbf099254576a2f98034785b4`, never exports the question strings, and checks every top-three score and index. Coverage is labeled as archival even if the fresh ranks match. The optional parser has unit tests but has not been tested against the missing original file. All non-query checks run independently.
 
-[Input hashes](sha256.json) and [QA hashes](qa-sha256.json) pin the code and workload. [Checksums](SHA256SUMS) cover the new scripts and results. The historical harnesses and results are unchanged. A normal revert of the benchmark commit removes this addition.
+[Input hashes](sha256.json) and [QA hashes](qa-sha256.json) pin the code and workload. [Checksums](SHA256SUMS) cover the new scripts and results. The historical harnesses and results are unchanged. Revert the audit follow-up and then the benchmark commit to undo the addition.

@@ -82,8 +82,21 @@ def corpus(repo):
         raise ValueError("Incorrect or modified TTFX tree")
     locators, docs = [], []
     paths = sorted((repo / "src").rglob("*.rs"))
+    # Compare raw checkout bytes to the Git objects, independently of the locator digest.
+    blobs = {}
+    for record in git(repo, "ls-tree", "-r", TTFX, "--", "src/").splitlines():
+        metadata, name = record.split("\t", 1)
+        if name.endswith(".rs"):
+            blobs[name] = metadata.split()[2]
+    if set(blobs) != {path.relative_to(repo).as_posix() for path in paths}:
+        raise ValueError("Wrong source file set")
     for f in paths:
-        lines = f.read_text(encoding="utf-8").splitlines()
+        raw = f.read_bytes()
+        name = f.relative_to(repo).as_posix()
+        git_object = b"blob %d\0" % len(raw) + raw
+        if hashlib.sha1(git_object).hexdigest() != blobs[name]:
+            raise ValueError(f"Git object mismatch for {name}")
+        lines = raw.decode("utf-8").splitlines()
         for i in range(0, len(lines), 60):
             body = "\n".join(f"{j:04d}: {line}" for j, line in enumerate(lines[i:i+80], i+1))
             docs.append(body)
@@ -110,11 +123,16 @@ def audit(version, locators):
         raise ValueError("Wrong historical sample count")
     if statistics.median(samples) != version["query_ms_median_all_calls"]:
         raise ValueError("Bad query summary")
+    if sorted(timings) != sorted(t["task_id"] for t in version["tasks"]):
+        raise ValueError("Historical timing and retrieval IDs disagree")
     covered, checked = [], 0
     for task in version["tasks"]:
         top = task["top3"]
         if [r["rank"] for r in top] != [1, 2, 3]:
             raise ValueError("Bad retention")
+        indices = [r["chunk_index"] for r in top]
+        if len(set(indices)) != 3 or not all(0 <= i < len(locators) for i in indices):
+            raise ValueError("Invalid retained chunk IDs")
         for r in top:
             loc = locators[r["chunk_index"]]
             if any(r[k] != value for k, value in loc.items()):
@@ -164,15 +182,25 @@ def postings(engine):
             "sha256": h.hexdigest()}
 
 
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate key in tasks.json")
+    return obj
+
+
 def read_tasks(path, expected):
-    if digest(path.read_bytes()) != expected:
+    data = path.read_bytes()
+    if digest(data) != expected:
         raise ValueError("Only the original tasks.json can be used")
-    raw = json.loads(path.read_bytes())
+    raw = json.loads(data, object_pairs_hook=unique_object)
     tasks = raw.get("tasks", raw) if isinstance(raw, dict) else raw
     if isinstance(tasks, list):
-        tasks = {t.get("task_id", t.get("id")): t for t in tasks}
-    if sorted(tasks) != [f"Q{i:02}" for i in range(1, 11)]:
+        tasks = unique_object([(t.get("task_id", t.get("id")), t) for t in tasks])
+    if set(tasks) != {f"Q{i:02}" for i in range(1, 11)}:
         raise ValueError("Expected Q01 through Q10")
+    if not all(isinstance(t.get("question"), str) and t["question"].strip() for t in tasks.values()):
+        raise ValueError("Missing question text")
     return {k: t["question"] for k, t in tasks.items()}
 
 
@@ -189,24 +217,55 @@ def query_run(engine, queries, saved):
             if ranked != [(r["chunk_index"], r["score"]) for r in task["top3"]]:
                 raise ValueError(f"Top-three result drift at {key}")
         measurements[key] = {"rank_ns": times, "scores_sha256": digest(engine.scores(query).tobytes()),
-                             "same_as_archive": True, "all_gold_in_top3": task["all_gold_in_top3"]}
+                             "same_as_archive": True, "top3": ranked,
+                             "archived_all_gold_in_top3": task["all_gold_in_top3"]}
     return measurements
+
+
+def audit_inputs(root):
+    items = supplement(root, "bm25.zip")
+    archive = json.loads(items["results.json"])
+    evidence = {row["id"]: row for row in json.loads(items["source-hashes.json"])["original_evidence"]}
+    if evidence["original-tasks"]["sha256"] != archive["tasks_sha256"]:
+        raise ValueError("Disagreeing task hashes")
+    versions = archive["versions"]
+    refs = root / "refs"
+    docs, locators = corpus(refs / "ttfx-qa")
+    lock = inventory(refs, locators)
+    if lock != json.loads(MANIFEST.read_text()) or archive["ttfx_commit"] != TTFX:
+        raise ValueError("Inputs changed")
+    historic = {k: audit(v, locators) for k, v in versions.items()}
+    if versions[BASE]["tasks"] != versions[DOC]["tasks"]:
+        raise ValueError("Different archived retrieval outputs")
+    counts = {}
+    for version in versions.values():
+        for task in version["tasks"]:
+            for r in task["top3"]:
+                i = r["chunk_index"]
+                counts[i] = counts.get(i, 0) + 1
+    report = {
+        "ttfx": TTFX, "verified_git_blobs": len({loc["path"] for loc in locators}),
+        "reconstructed_chunks": len(docs), "reconstructed_locators_sha256": lock["locators_sha256"],
+        "verified_locator_occurrences": sum(counts.values()), "distinct_archived_chunks": len(counts),
+        "chunks_without_archived_locator": len(docs) - len(counts),
+        "archived_locations": [dict(locators[i], index=i, occurrences=counts[i]) for i in sorted(counts)],
+        "archived_query_summary": historic, "tasks_sha256": archive["tasks_sha256"],
+        "results_manifest_sha256": archive["corpus_manifest_sha256"],
+        "source_list_manifest_sha256": evidence["original-corpus-manifest"]["sha256"],
+        "original_manifest_available": False, "original_prompts_in_supplement": False,
+    }
+    return docs, archive, report
 
 
 def measure(root, tasks_file=None):
     initial_load = os.getloadavg()
     if os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Run with PYTHONHASHSEED=0")
-    archive = json.loads(supplement(root, "bm25.zip")["results.json"])
+    docs, archive, report = audit_inputs(root)
     queries = read_tasks(tasks_file, archive["tasks_sha256"]) if tasks_file else None
     versions = archive["versions"]
     refs = root / "refs"
-    docs, locators = corpus(refs / "ttfx-qa")
-    if inventory(refs, locators) != json.loads(MANIFEST.read_text()) or archive["ttfx_commit"] != TTFX:
-        raise ValueError("Inputs changed")
-    historic = {k: audit(v, locators) for k, v in versions.items()}
-    if versions[BASE]["tasks"] != versions[DOC]["tasks"]:
-        raise ValueError("Different archived retrieval outputs")
+    historic = report["archived_query_summary"]
     engines = load_engines(refs, versions)
     results = {k: {"commit": rev, "index_ns": [], "cpu_ns": []} for k, rev in REVISIONS.items()}
     order = list(REVISIONS)
@@ -248,13 +307,20 @@ def measure(root, tasks_file=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["fetch", "run"])
+    p.add_argument("action", choices=["fetch", "audit", "run"])
     p.add_argument("directory", type=Path)
     p.add_argument("--output", type=Path)
     p.add_argument("--tasks", type=Path)
     a = p.parse_args()
     if a.action == "fetch":
         fetch(a.directory.resolve())
+    elif a.action == "audit":
+        _, _, report = audit_inputs(a.directory.resolve())
+        serialized = json.dumps(report, indent=2) + "\n"
+        if a.output:
+            a.output.write_text(serialized)
+        else:
+            print(serialized, end="")
     elif a.output:
         result = measure(a.directory.resolve(), a.tasks)
         a.output.write_text(json.dumps(result, indent=2) + "\n")

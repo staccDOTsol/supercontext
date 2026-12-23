@@ -16,10 +16,25 @@ def check(condition, message):
 
 
 def verify_qa():
-    for name in ("ttfx-qa-first", "ttfx-qa"):
+    report = read("ttfx-qa-audit")
+    locked = json.loads((HERE / "qa-sha256.json").read_bytes())
+    check(report["ttfx"] == locked["ttfx"] and report["verified_git_blobs"] == 117, "source revision")
+    check(report["reconstructed_locators_sha256"] == locked["locators_sha256"], "corpus digest")
+    rows = report["archived_locations"]
+    unique = {r["index"] for r in rows}
+    check(len(rows) == len(unique) == report["distinct_archived_chunks"] == 22, "distinct chunks")
+    check(sum(r["occurrences"] for r in rows) == report["verified_locator_occurrences"] == 120,
+          "archived positions")
+    check(report["reconstructed_chunks"] == len(unique) + report["chunks_without_archived_locator"] == 808,
+          "corpus coverage")
+    print("Archive  120 positions across 22 distinct chunks of 808")
+    expected_postings = read("ttfx-qa")["fresh"]["before_user_changes"]["postings"]
+    for name in ("ttfx-qa-first", "ttfx-qa", "ttfx-qa-third"):
         run = read(name)
         check(run["manifest_sha256"] == digest((HERE / "qa-sha256.json").read_bytes()), "QA lock")
         check(run["source_chunks"] == 808 and run["fresh_queries"] == 0, "QA scope")
+        check(run["archive"] == report["archived_query_summary"], "unmatched archive")
+        check(run["task_file_sha256"] == report["tasks_sha256"], "wrong task set")
         for entry in run["archive"].values():
             check(len(entry["covered_ids"]) == 8 and entry["checked_locators"] == 30, "archive coverage")
         fits = run["fresh"]
@@ -31,7 +46,7 @@ def verify_qa():
                 check(median(row[field]) / 1e6 == row[metric], "QA median")
         base = fits["before_user_changes"]
         doc = fits["doc_major_only"]
-        check(base["postings"] == doc["postings"] and base["postings"]["pairs"] == 128907, "postings")
+        check(expected_postings == base["postings"] == doc["postings"] and base["postings"]["pairs"] == 128907, "postings")
         check(run["rank_code_unchanged"] and run["fresh_postings_equal"], "QA invariant")
         check(run["fresh_fit_ratio"] == base["fit_median_ms"] / doc["fit_median_ms"], "fit ratio")
         if "fresh_cpu_ratio" in run:

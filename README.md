@@ -6,7 +6,7 @@
 
 # supercontext — benchmarks for leCore retrieval, reproducible
 
-**[Offline leCore and TTFX replay](replay/README.md)** · 4.45× faster median index build with identical postings. Both upstream TTFX revisions matched 354/354 Python frame streams. The ten original QA questions remain unavailable. Run `python3 -B replay/verify.py` to check the saved evidence.
+**[Offline leCore and TTFX replay](replay/README.md)** · Median index build speedups ranged from 3.62× to 5.94× across three runs with identical postings. Both upstream TTFX revisions matched 354/354 Python frame streams. The ten original QA questions remain unavailable. Run `python3 -B replay/verify.py` to check the saved evidence.
 
 Everything here runs against public endpoints and public datasets. No secrets,
 no private deps. Every number in the tweet came out of this code.
