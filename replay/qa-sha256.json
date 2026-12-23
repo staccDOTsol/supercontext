@@ -1,0 +1,11 @@
+{
+  "locators_sha256": "3c8f63ea20019511a03e684432a6a7008707ac66da9f1200383677d4992dcd5c",
+  "modules": {
+    "21abb4f4bdbe98cad0ec223bec9cab28148e73d9/holographic/misc/holographic_determinism.py": "bf3e3c3f47c5d77a4bdcde0f7d128cd6cffd8028dec425cf0cec86cde9a2a784",
+    "21abb4f4bdbe98cad0ec223bec9cab28148e73d9/holographic/semantic_router/holographic_bm25.py": "fb1cc8cc7eb4b4e23d19f9ce9901a36969e8a2b5773deea1ff74c541a70febce",
+    "2aa184b93a3dd5b4deab96542f1561cbe6309d22/holographic/semantic_router/holographic_bm25.py": "9efb6973e748c238d0276f64519e4d57efe25692fd63ce7756cfe2dac0dc826d",
+    "3ca013be67b6e37ffb271337549432bba2c467af/holographic/semantic_router/holographic_bm25.py": "486fd4c527968f1e63a9fbfd5adf7130797435c009e6d7b646ffc2d5dfc51a10",
+    "5f07acb6bb06493dda547656572221bf0cb825ab/holographic/semantic_router/holographic_bm25.py": "d19cfb9272e777a48a82663d08ad7b23e8a645ea24dbfc2bdee964872e147fa2"
+  },
+  "ttfx": "921bd551c308c235e01c5867f0199efe0691c271"
+}

@@ -1,0 +1,184 @@
+{
+  "python": "3.13.15 (main, Sep  1 2026, 14:05:45) [Clang 22.1.3 ]",
+  "numpy": "2.5.4",
+  "platform": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "hash_seed": 0,
+  "manifest_sha256": "43d3e316de02a3451bfa0bdf2757bddb6f8f7027b65fc2ceb2f73b3300cbb4f0",
+  "task_file_sha256": "a39e7255451f5be2cfb3432ef10b15ee18af428bbf099254576a2f98034785b4",
+  "archive": {
+    "before_user_changes": {
+      "fit_median_ms": 915.697959,
+      "pooled_rank_median_ms": 0.13375,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "doc_major_only": {
+      "fit_median_ms": 217.112917,
+      "pooled_rank_median_ms": 0.13816650000000003,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "query_tf_fix": {
+      "fit_median_ms": 860.825166,
+      "pooled_rank_median_ms": 0.14697949999999999,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    },
+    "pinned_current": {
+      "fit_median_ms": 207.374417,
+      "pooled_rank_median_ms": 0.030292,
+      "covered_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "checked_locators": 30
+    }
+  },
+  "fresh": {
+    "before_user_changes": {
+      "commit": "2aa184b93a3dd5b4deab96542f1561cbe6309d22",
+      "index_ns": [
+        774405541,
+        620425500,
+        762548958,
+        882634916,
+        775363125
+      ],
+      "cpu_ns": [
+        698410000,
+        575818000,
+        684133000,
+        768541000,
+        701849000
+      ],
+      "postings": {
+        "vocabulary": 5776,
+        "pairs": 128907,
+        "sha256": "86cc324c4c6f5e4521735bd0208729a0d06e8dba0a099b41f5b71283bf3e5fbd"
+      },
+      "cpu_median_ms": 698.41,
+      "fit_median_ms": 774.405541
+    },
+    "doc_major_only": {
+      "commit": "3ca013be67b6e37ffb271337549432bba2c467af",
+      "index_ns": [
+        170846625,
+        205407084,
+        175931500,
+        166610750,
+        174202750
+      ],
+      "cpu_ns": [
+        156516000,
+        167409000,
+        159145000,
+        155885000,
+        159173000
+      ],
+      "postings": {
+        "vocabulary": 5776,
+        "pairs": 128907,
+        "sha256": "86cc324c4c6f5e4521735bd0208729a0d06e8dba0a099b41f5b71283bf3e5fbd"
+      },
+      "cpu_median_ms": 159.145,
+      "fit_median_ms": 174.20275
+    },
+    "query_tf_fix": {
+      "commit": "5f07acb6bb06493dda547656572221bf0cb825ab",
+      "index_ns": [
+        682408208,
+        868323709,
+        685796541,
+        827865417,
+        738747125
+      ],
+      "cpu_ns": [
+        630457000,
+        767798000,
+        636520000,
+        745479000,
+        676792000
+      ],
+      "postings": {
+        "vocabulary": 5776,
+        "pairs": 128907,
+        "sha256": "86cc324c4c6f5e4521735bd0208729a0d06e8dba0a099b41f5b71283bf3e5fbd"
+      },
+      "cpu_median_ms": 676.792,
+      "fit_median_ms": 738.747125
+    },
+    "pinned_current": {
+      "commit": "21abb4f4bdbe98cad0ec223bec9cab28148e73d9",
+      "index_ns": [
+        166780708,
+        144127500,
+        142919458,
+        157856834,
+        193444000
+      ],
+      "cpu_ns": [
+        153736000,
+        139310000,
+        138143000,
+        148104000,
+        172531000
+      ],
+      "postings": {
+        "vocabulary": 5776,
+        "pairs": 128907,
+        "sha256": "86cc324c4c6f5e4521735bd0208729a0d06e8dba0a099b41f5b71283bf3e5fbd"
+      },
+      "cpu_median_ms": 148.104,
+      "fit_median_ms": 157.856834
+    }
+  },
+  "fresh_queries": 0,
+  "fresh_cpu_ratio": 4.388513619655031,
+  "fresh_fit_ratio": 4.445426613529349,
+  "fresh_postings_equal": true,
+  "source_chunks": 808,
+  "rank_code_unchanged": true,
+  "initial_load": [
+    66.041015625,
+    64.568359375,
+    52.81396484375
+  ],
+  "final_load": [
+    57.57861328125,
+    62.8037109375,
+    52.3251953125
+  ]
+}
